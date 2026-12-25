@@ -20,10 +20,10 @@ export default function UserProfile() {
   }, [username, getProfileByUsername, isSmartContractInitialized]);
   const current = result?.username === username ? result : null;
   const error = contractError ?? current?.error;
-  return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
-    {error ? <div role="alert"><h1 className="mb-4 text-2xl font-medium">Profile unavailable</h1><p>{error}</p><Button className="mt-4 border border-gray-300 bg-white text-gray-900" onClick={retryContract}>Retry profile lookup</Button></div>
+  return <main className="w-full flex-1 bg-[#f7f4ee] px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-[880px]">{error ? <div role="alert"><h1 className="mb-4 text-2xl font-medium">Profile unavailable</h1><p>{error}</p><Button className="mt-4 border border-gray-300 bg-white text-gray-900" onClick={retryContract}>Retry profile lookup</Button></div>
       : isInitializing || !current ? <p role="status">Reading the profile from Avalanche C-Chain…</p>
       : !current.profile ? <><h1 className="text-2xl font-medium">Profile not found</h1><p>This username has no published profile on Avalanche C-Chain.</p></>
-      : <Preview isPreview={false} profile={current.profile} />}
+      : <Preview isPreview={false} profile={current.profile} />}</div>
   </main>;
 }
