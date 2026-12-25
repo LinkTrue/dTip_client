@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#efe9df"/>
+  <rect x="64" y="64" width="64" height="4" rx="2" fill="#1f1b16"/>
+  <text x="64" y="140" fill="#5e554a" font-family="system-ui, sans-serif" font-size="24">dTip / The walkthrough</text>
+  <text x="60" y="268" fill="#1f1b16" font-family="system-ui, sans-serif" font-size="64" font-weight="500" letter-spacing="-2">One link.</text>
+  <text x="60" y="344" fill="#1f1b16" font-family="system-ui, sans-serif" font-size="64" font-weight="500" letter-spacing="-2">Your payment methods.</text>
+</svg>

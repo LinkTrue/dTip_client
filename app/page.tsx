@@ -1,147 +1,169 @@
 "use client";
+
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowDown, ArrowRight, Check, ExternalLink, Link2 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import styles from "./page.module.css";
 
-const testimonials: { title: string, occupation: string, body: string }[] = [
-  { title: "Alex", occupation: "Content Creator", body: "My fans love the simplicity of dTip. It’s one link to all my payment methods!" },
-  { title: "Priya", occupation: "NGO Volunteer", body: "No fees, no friction. We saw an increase in donations." },
-  { title: "Dan", occupation: "Freelancer", body: "Finally, a simple way to share all my payment addresses. My clients appreciate the convenience." },
-  { title: "Maria", occupation: "Activist", body: "dTip helps me receive support securely from anywhere. Highly recommended!" },
-  { title: "Ben", occupation: "Supporter", body: "I can now support my favorite creators with just one click. Super easy and transparent." },
-]
+const audiences = [
+  { label: "Supporters", description: "Find someone's payment methods in one place and choose how to support them." },
+  { label: "Creators", description: "Give your audience one link for tips, payments, and donations." },
+  { label: "NGOs", description: "Bring your donation links and wallet addresses together on one profile." },
+  { label: "Activists & help seekers", description: "Share a single place where people can find ways to support your cause." },
+  { label: "Freelancers", description: "Keep your payment links and wallet addresses together for clients." },
+];
 
-const cta = <Link
-  className="
-bg-yellow-400 hover:bg-yellow-500 
-text-black font-bold py-3 px-8 
-rounded-lg text-lg shadow-lg transition
-"
-  href={"/start"}
->
-  Claim My dTip Link
-</Link>
+const benefits = [
+  { title: "Your payment methods, together", description: "Share one profile instead of a different address for every network." },
+  { title: "A profile tied to your wallet", description: "Your profile data is stored on Soneium, an Ethereum Layer 2." },
+  { title: "A link you can share anywhere", description: "Put it in your bio, send it to a client, or share it with your community." },
+  { title: "Room for every kind of support", description: "Use the same profile for your creative work, freelance projects, or cause." },
+  { title: "Open source", description: "Explore the code and see how dTip is built." },
+];
 
-const LandingPage = () => {
+const exampleNetworks = [
+  { name: "Ethereum", icon: "eth", address: "0x71C7…976F" },
+  { name: "Bitcoin", icon: "btc", address: "bc1q…8w4k" },
+];
+
+export default function LandingPage() {
   return (
-    <main className="max-w-5xl mx-auto px-4 py-10 space-y-12">
-      {/* Hero Section */}
-      <section className="relative flex flex-col md:flex-row items-center justify-between gap-8 bg-gradient-to-br from-yellow-100 via-white to-blue-100 rounded-xl shadow-lg p-8">
-        <div className="max-w-md space-y-6">
-          <h1 className="text-2xl md:text-4xl font-extrabold text-gray-900">
-            Your Payment Identity.
-            <br /> In One Link.
-          </h1>
-          <p className="text-gray-700 text-md md:text-lg italic">
-            If you accept crypto in multiple chains, share 1 link, let people choose.
-          </p>
-          <div>
-            {cta}
-          </div>
-        </div>
-        <div className="w-full max-w-2xl aspect-video">
-          {/* Video */}
-          <video
-            className="w-full h-full rounded-lg shadow-lg"
-            controls
-            autoPlay={false}
-          >
-            <source
-              src="https://res.cloudinary.com/dzsl4lu0d/video/upload/v1747585061/iofussmoppylstc5pwjh.mp4"
-              type="video/mp4"
-            />
-            Your browser does not support the video tag.
-          </video>
-        </div>
-      </section>
-
-      {/* Audience */}
-      <section>
-        <div className="flex flex-col lg:flex-row gap-8 items-center lg:items-start text-center lg:text-left">
-          <div className="flex-1">
-            <h3 className="text-xl font-semibold mb-4">WHO USES dTip</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 gap-4">
-              {[
-                { label: 'Supporter', desc: 'Send crypto or cash instantly—no account needed' },
-                { label: 'Creator', desc: 'Share one link to receive tips, payments, or donations with zero platform fees.' },
-                { label: 'NGOs', desc: 'Collect donations transparently across crypto and traditional methods in one place.' },
-                { label: 'Activists & help seekers', desc: 'Accept global support securely, without relying on third-party platforms.' },
-                { label: 'Freelancers', desc: 'Aggregate all your payment options—wallets, cards, invoices—in a single link.' },
-              ].map(({ label, desc }) => (
-                <div key={label} className="bg-orange-100 rounded-lg p-4 flex flex-col items-center shadow hover:shadow-lg transition">
-                  <span className="mt-2 font-medium">{label}</span>
-                  <span className="text-xs text-gray-600 mt-1">{desc}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div className="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left">
-          <h3 className="text-2xl font-bold mb-6 text-yellow-600 flex items-center gap-2">
-            <svg className="w-7 h-7 text-yellow-400 inline-block" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z" />
-            </svg>
-            WHY USE dTip?
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-            {[
-              { label: "💸 No platform fees - You keep 100% of what you receive" },
-              { label: "🔒 Secure by design - Powered by smart contracts" },
-              { label: "🔗 Works everywhere - No app to install, no signups needed" },
-              { label: "🌍 Supports any cause - From creators to NGOs to freelancers" },
-              { label: "💡 Open source - Transparent and community-driven" },
-            ].map(({ label }) => (
-              <div
-                key={label}
-                className="flex flex-col items-center bg-white rounded-xl shadow hover:shadow-lg transition p-4 border border-yellow-100"
-              >
-                <span className="font-medium text-sm text-gray-800">{label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section>
-        <h3 className="text-xl font-semibold mb-4">Testimonials</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
-          {testimonials.map((t, i) => (
-            <div
-              key={`testimonials_${i}`}
-              className="bg-gray-50 shadow-md rounded-lg p-6 flex flex-col items-start justify-between h-full border-l-4 border-yellow-400"
-            >
-              <div className="flex items-center mb-3">
-                <img src={`images/avatars/${t.title.toLocaleLowerCase()}.jpg`} alt={`${t.title} ${t.occupation}`} className="w-10 h-10 rounded-full mr-3 border-2 border-yellow-300" />
-                <span className="text-sm font-semibold text-gray-900">{t.title} - {t.occupation}</span>
-              </div>
-              <p className="text-gray-700 text-base italic">
-                <span className="font-bold text-yellow-600">“</span>{t.body}<span className="font-bold text-yellow-600">”</span>
+    <main className={styles.page}>
+      <div className={styles.container}>
+        <section className={styles.hero} aria-labelledby="hero-title">
+          <div className={styles.heroGrid}>
+            <div className={styles.heroCopy}>
+              <p className={styles.eyebrow}>Your payment identity</p>
+              <h1 id="hero-title">Your payment methods<br />One dTip link</h1>
+              <p className={styles.heroDescription}>
+                Share one profile. Let people choose how to support you, across
+                payment links and crypto networks.
               </p>
+              <div className={styles.actions}>
+                <Button asChild className={styles.primaryAction}>
+                  <Link href="/start">Claim my dTip link <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" /></Link>
+                </Button>
+                <a className={styles.textAction} href="#demo">
+                  Watch the demo <ArrowDown size={16} strokeWidth={1.5} aria-hidden="true" />
+                </a>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* Quick Profile */}
-      <section className="flex flex-col md:flex-row items-center gap-8">
-        <div className="max-w-6xl mx-auto p-8 bg-white shadow-xs rounded-lg">
-          <h3 className="text-xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-pink-500 to-blue-500 drop-shadow-lg flex items-center gap-3 animate-pulse">
-            <svg className="w-8 h-8 text-yellow-400 animate-bounce" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Get your free dTip link under <span className="underline decoration-wavy decoration-pink-500">a minute</span>
-          </h3>
-        </div>
-      </section>
+            <div className={styles.profileStage}>
+              <div className={styles.previewLabel}>
+                <span>One profile. More ways to support.</span>
+                <span className={styles.exampleLabel}>Example profile</span>
+              </div>
+              <Card className={styles.profileCard}>
+                <div className={styles.profileIdentity}>
+                  <div className={styles.avatar} aria-hidden="true">a</div>
+                  <div>
+                    <p className={styles.profileName}>Alex Morgan</p>
+                    <p className={styles.profileHandle}>@alex</p>
+                  </div>
+                </div>
+                <p className={styles.profileBio}>Independent creator. Thanks for supporting my work.</p>
 
-      <div className="flex flex-col items-center">
-        {cta}
+                <div className={styles.profileLink}>
+                  <Link2 size={18} strokeWidth={1.5} aria-hidden="true" />
+                  <span>dtip.vercel.app/alex</span>
+                </div>
+
+                <div className={styles.networkHeading}>
+                  <h2>Ways to support</h2>
+                  <span>Address</span>
+                </div>
+                <ul className={styles.networks}>
+                  {exampleNetworks.map((network) => (
+                    <li key={network.name}>
+                      <Image src={`/icons/chains/${network.icon}.svg`} alt="" width={32} height={32} />
+                      <span className={styles.networkName}>{network.name}</span>
+                      <span className={styles.address}>{network.address}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className={styles.qrRow}>
+                  <QRCodeSVG
+                    value="https://dtip.vercel.app/alex"
+                    size={72}
+                    level="M"
+                    marginSize={4}
+                    fgColor="#1f1b16"
+                    bgColor="#ffffff"
+                    title="QR code linking to the example dTip profile"
+                  />
+                  <div>
+                    <p>Share your profile</p>
+                  </div>
+                </div>
+              </Card>
+              <p className={styles.previewCaption}>Illustrative profile · No payment addresses to copy</p>
+            </div>
+          </div>
+
+          <div id="demo" className={styles.demo}>
+            <div className={styles.demoIntro}>
+              <span className={styles.sectionNumber}>01 / A closer look</span>
+              <h2>See the link in action</h2>
+              <p>A walkthrough of dTip, from your profile to your payment methods.</p>
+            </div>
+            <video controls preload="none" playsInline poster="/images/dtip-demo-poster.svg" aria-label="dTip product walkthrough" className={styles.video}>
+              <source src="https://res.cloudinary.com/dzsl4lu0d/video/upload/v1747585061/iofussmoppylstc5pwjh.mp4" type="video/mp4" />
+              Your browser does not support embedded video. <a href="https://res.cloudinary.com/dzsl4lu0d/video/upload/v1747585061/iofussmoppylstc5pwjh.mp4">Watch the dTip walkthrough</a>.
+            </video>
+          </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="audience-title">
+          <div className={styles.sectionIntro}>
+            <span className={styles.sectionNumber}>02 / Who uses dTip</span>
+            <h2 id="audience-title">For the people<br />behind the link</h2>
+            <p>Whatever you do, make it easier for people to find your payment methods.</p>
+          </div>
+          <ul>
+            {audiences.map((audience, index) => (
+              <li key={audience.label} className={styles.audience}>
+                <span className={styles.audienceNumber} aria-hidden="true">0{index + 1}</span>
+                <div><h3>{audience.label}</h3><p>{audience.description}</p></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={styles.section} aria-labelledby="benefits-title">
+          <div className={styles.sectionIntro}>
+            <span className={styles.sectionNumber}>03 / Why dTip</span>
+            <h2 id="benefits-title">Less explaining<br />More sharing</h2>
+            <p>Your payment details have a home. You just share the link.</p>
+            <a className={styles.textAction} href="https://github.com/orgs/LinkTrue/repositories" target="_blank" rel="noopener noreferrer">
+              Explore the source <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          </div>
+          <ul className={styles.benefits}>
+            {benefits.map((benefit) => (
+              <li key={benefit.title}>
+                <Check size={18} strokeWidth={1.5} aria-hidden="true" />
+                <div><h3>{benefit.title}</h3><p>{benefit.description}</p></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className={styles.closing} aria-labelledby="closing-title">
+          <div>
+            <span className={styles.sectionNumber}>Your next link</span>
+            <h2 id="closing-title">Make it a dTip link</h2>
+            <p>Bring your payment methods together, then share your profile.</p>
+          </div>
+          <Button asChild className={styles.primaryAction}>
+            <Link href="/start">Claim my dTip link <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" /></Link>
+          </Button>
+        </section>
       </div>
-
     </main>
   );
-};
-
-export default LandingPage;
+}
