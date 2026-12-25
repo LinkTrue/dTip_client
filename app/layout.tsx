@@ -36,6 +36,7 @@ export default function RootLayout({
               <span className="text-2xl font-medium tracking-tight">dTip</span>
             </Link>
             <nav aria-label="Main navigation" className="flex items-center gap-4 text-sm sm:gap-8">
+              <Link href="/blog" className="inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">Blog</Link>
               <Link href="https://dtip.gitbook.io/docs/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">How it works</Link>
               <Link href="/start" className="inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">Join</Link>
             </nav>
@@ -53,6 +54,7 @@ export default function RootLayout({
                     <div className="mx-auto flex max-w-[1208px] flex-col gap-6 px-5 py-8 md:flex-row md:items-center md:justify-between md:px-6">
                       <Link href="/" className="inline-flex min-h-11 items-center text-lg font-medium text-[#1f1b16]">dTip</Link>
                       <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-2 text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:underline-offset-4">
+                        <Link href="/blog" className="hover:underline">Blog</Link>
                         <Link
                           href="https://dtip.gitbook.io/docs/"
                           className="hover:underline"

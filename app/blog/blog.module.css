@@ -1,0 +1,108 @@
+.page {
+  flex: 1;
+  padding-block: 64px 80px;
+}
+
+.intro {
+  max-width: 760px;
+  padding-bottom: 64px;
+}
+
+.title {
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  overflow-wrap: break-word;
+}
+
+.description {
+  max-width: 640px;
+  margin-top: 24px;
+  color: var(--secondary);
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.posts { border-top: 1px solid var(--line); }
+
+.post {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: 32px;
+  padding-block: 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.category {
+  padding-top: 4px;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.number {
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+}
+
+.postTitle {
+  max-width: 720px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+
+.postTitle a { text-underline-offset: 4px; }
+.postTitle a:hover { text-decoration: underline; }
+
+.summary {
+  max-width: 640px;
+  margin-block: 16px 8px;
+  color: var(--secondary);
+  font-size: 16px;
+  line-height: 28px;
+}
+
+.article {
+  width: min(100% - 48px, 720px);
+  margin-inline: auto;
+}
+
+.articleHeader { margin-block: 40px 48px; }
+.body section + section { margin-top: 40px; }
+
+.body h2,
+.cta h2 {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+}
+
+.body p,
+.cta p {
+  margin-top: 16px;
+  color: var(--secondary);
+  font-size: 17px;
+  line-height: 28px;
+}
+
+.cta {
+  margin-top: 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+.cta a { margin-top: 24px; }
+
+@media (max-width: 767px) {
+  .page { padding-block: 40px 64px; }
+  .intro { padding-bottom: 40px; }
+  .title { font-size: 36px; line-height: 40px; }
+  .post { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 32px; }
+  .postTitle { font-size: 24px; line-height: 32px; }
+  .article { width: calc(100% - 40px); }
+  .articleHeader { margin-block: 32px 40px; }
+}
