@@ -1,226 +1,56 @@
+"use client";
 import { useEffect, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
-import Blockies from "react-blockies";
-import { Web3Item } from "@/context/GlobalStateContext";
-import EllipsifiedAddress from "@/components/EllipsifiedAddress";
-import Web3ItemsComboBox from "@/components/Web3ItemsComboBox";
-import { useGlobalState } from "@/context/GlobalStateContext";
+import Link from "next/link";
 import Image from "next/image";
-import Dialog from "./ui/dialog";
+import { QRCodeSVG } from "qrcode.react";
+import { useGlobalState } from "@/context/GlobalStateContext";
+import { getNetworkName, safeLink, type ProfileDraft } from "@/lib/onboarding";
 import { CopyButton } from "./ui/copyButton";
-import { ShareIcon } from "./ui/socialShareIcon";
+import { Label } from "./ui/label";
+import { InfoTip } from "./ui/info";
 
-const Preview = ({ isPreview = false }: { isPreview: boolean }) => {
-  const [showAd, setShowAd] = useState(false);
-  const [pageUrl, setPageUrl] = useState<string>("");
+export default function Preview({ isPreview = false, profile }: { isPreview: boolean; profile?: ProfileDraft }) {
   const { userProfile } = useGlobalState();
-  const [selectedWeb3Item, setSelectedWeb3Item] = useState<Web3Item>({
-    icon: "",
-    walletAddress: "",
-  });
-
-  const handleWeb3ItemSelect = (option: Web3Item) => {
-    setSelectedWeb3Item(option);
-  };
-
-  const shareOnTwitter = () => {
-    const twitterUrl = `https://twitter.com/share?url=${encodeURIComponent(pageUrl)}`;
-    window.open(twitterUrl, "_blank");
-  };
-
-  const shareOnFacebook = () => {
-    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
-    window.open(facebookUrl, "_blank");
-  };
-
-  const shareOnWhatsApp = () => {
-    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(pageUrl)}`;
-    window.open(whatsappUrl, "_blank");
-  };
-
-  useEffect(() => {
-    if (userProfile.username)
-      setPageUrl(`https://dTip.vercel.app/${userProfile.username}`);
-  }, [userProfile.username]);
-
-  // Show Ad with a delay
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowAd(true);
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <div
-      className={`flex flex-col gap-8 p-1 items-center border border-y-blue-100 border-x-red-100 rounded-xl`}
-    >
-      {/* Image */}
-      <div className="bg-gray-200 rounded-full mt-5 shadow-md" title="">
-        <Blockies
-          className="rounded-full"
-          seed={userProfile.username || "0"}
-          size={12}
-          scale={10}
-        />
-      </div>
-
-      {/* USERNAME */}
-      <div className="rounded-full shadow-sm">
-        <p className="p-4">
-          <strong>@ {userProfile.username || "Not Found"}</strong>
-        </p>
-      </div>
-
-      {userProfile.username && ( //TODO  sanitize the username
-        <>
-          {/* WEB2 ITEMS */}
-          {userProfile.web2Items.length > 0 && (
-            <>
-              <Dialog
-                text="Find me Online"
-                title="My Web2 Links:"
-                description=""
-                content={
-                  <div className="w-full flex flex-wrap justify-center mb-2 bg-gray-100 rounded-lg p-3 px-16 gap-x-3">
-                    {userProfile.web2Items.map((item, index) => {
-                      return (
-                        <a
-                          key={`web2Addresses${index}`}
-                          href={item.fullURL}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title={item.iconUrl
-                            .substring(item.iconUrl.lastIndexOf("/") + 1)
-                            .replace(".svg", "")}
-                        >
-                          <div
-                            className=""
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              margin: "2px",
-                            }}
-                          >
-                            <Image
-                              src={item.iconUrl}
-                              alt={item.iconUrl}
-                              width={30}
-                              height={30}
-                              loading="lazy"
-                            />
-                          </div>
-                        </a>
-                      );
-                    })}
-                  </div>
-                }
-              />
-            </>
-          )}
-
-          {/* WEB3 ITEMS */}
-          {userProfile.web3Items.length > 0 && (
-            <>
-              <Dialog
-                text="Donate Crypto"
-                title="Support me on these blockchain networks: 👇"
-                description=""
-                content={
-                  <div className="w-full flex flex-col items-center justify-center p-4 rounded-md">
-                    {userProfile.web3Items.length > 0 && (
-                      <div className="flex items-center space-x-4">
-                        {/* @ts-expect-error  error*/}
-                        <Web3ItemsComboBox onSelect={handleWeb3ItemSelect} />
-                      </div>
-                    )}
-
-                    {selectedWeb3Item.walletAddress && (
-                      <div className="flex flex-col mt-4 gap-4 items-center">
-                        <EllipsifiedAddress
-                          walletAddress={selectedWeb3Item.walletAddress}
-                        />
-                        {/* <p className="pt-4">or Scan the QR Code</p> */}
-                        <QRCodeSVG
-                          className="rounded-xl border-8 p-2 border-gray-100"
-                          size={200}
-                          level={"H"}
-                          title={`Scan the QR code to copy the selected wallet address`}
-                          imageSettings={{
-                            src: selectedWeb3Item.icon,
-                            height: 50,
-                            width: 50,
-                            excavate: false,
-                            opacity: 1,
-                          }}
-                          value={selectedWeb3Item.walletAddress}
-                        />
-                      </div>
-                    )}
-                  </div>
-                }
-              />
-            </>
-          )}
-
-          {/* SHARE BUTTONS */}
-          {!isPreview && (
-            <>
-              <Dialog
-                text="Share Profile"
-                title="Support this profile — share it!"
-                description=""
-                content={
-                  <div className="w-full flex flex-col items-center gap-4 p-4 rounded-lg">
-                    <CopyButton title="Copy link" textToCopy={pageUrl} />
-                    <br />
-
-                    <div className="flex flex-col items-center">
-                      <span className="text-lg font-semibold">
-                        📣 Or post directly to
-                      </span>
-                      <div className="flex mt-2 gap-4 text-2xl">
-                        <ShareIcon
-                          onClick={shareOnTwitter}
-                          iconClass="fa-square-x-twitter"
-                          title="Share on X"
-                          hoverColor="#000000"
-                        />
-                        <ShareIcon
-                          onClick={shareOnFacebook}
-                          iconClass="fa-square-facebook"
-                          title="Share on Facebook"
-                          hoverColor="#4267B2"
-                        />
-                        <ShareIcon
-                          onClick={shareOnWhatsApp}
-                          iconClass="fa-square-whatsapp"
-                          title="Share on WhatsApp"
-                          hoverColor="#25D366"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                }
-              />
-            </>
-          )}
-
-          {!isPreview && showAd && (
-            <a href="/start">
-              <div className=" flex items-center text-sm font-bold text-yellow-200 bg-gradient-to-r from-black to-purple-700 px-2 py-2 rounded-lg shadow-md">
-                <img src="/dTip.svg" width={24} height={24} />
-                <span className="">
-                  Create your own <i>dTip</i>!
-                </span>
-              </div>
-            </a>
-          )}
-        </>
-      )}
-    </div>
-  );
-};
-
-export default Preview;
+  const displayed = profile ?? userProfile;
+  const [origin, setOrigin] = useState("");
+  const [selection, setSelection] = useState("");
+  useEffect(() => { setOrigin(window.location.origin); }, []);
+  useEffect(() => { setSelection(displayed.web3Items.length === 1 ? "0" : ""); }, [displayed]);
+  const wallet = selection === "" ? undefined : displayed.web3Items[Number(selection)];
+  const network = wallet ? getNetworkName(wallet.icon) : "";
+  const pageUrl = `${origin}/${encodeURIComponent(displayed.username)}`;
+  return <article className="rounded-2xl border border-black/10 bg-white p-6 text-[#1f1b16] sm:p-8">
+    <header className="mb-8"><div className="mb-6 grid h-16 w-16 place-items-center rounded-xl bg-[#facc15] font-serif text-3xl" aria-hidden="true">{displayed.username.slice(0, 1).toUpperCase()}</div>
+      <h1 className="text-3xl font-medium">@{displayed.username}</h1><p className="mt-2 text-[#5e554a]">Payment links and crypto receiving addresses</p></header>
+    {!!displayed.web2Items.length && <section className="mt-8 border-t border-black/10 pt-6"><h2 className="mb-4 text-xl font-medium">Payment and social links</h2>
+      <ul className="grid gap-4">{displayed.web2Items.map((item, index) => {
+        const href = safeLink(item.fullURL);
+        if (!href) return null;
+        return <li key={`${item.iconUrl}-${index}`}><a href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center gap-3 rounded-lg border border-black/10 p-3 hover:bg-[#f7f4ee] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
+          {/^\/icons\/[^/]+\/[^/]+\.svg$/.test(item.iconUrl) && <Image src={item.iconUrl} width={24} height={24} alt="" />}
+          <span className="min-w-0 break-all text-sm">{item.fullURL}</span></a></li>;
+      })}</ul></section>}
+    {!!displayed.web3Items.length && <section className="mt-8 border-t border-black/10 pt-6"><div className="mb-4 flex items-center justify-between gap-2"><h2 className="text-xl font-medium">Send crypto</h2><InfoTip label="How crypto transfers work">dTip lists receiving addresses; it does not process transfers. Use the same network in your sending wallet. The QR code contains the address and does not select a network.</InfoTip></div>
+      <Label htmlFor="public-receiving-network">Receiving network</Label>
+      <select id="public-receiving-network" value={selection} onChange={event => setSelection(event.target.value)} className="mt-2 min-h-12 w-full rounded-lg border border-black/20 bg-white p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">
+        <option value="">Choose a network</option>{displayed.web3Items.map((item, index) => <option key={`${item.icon}-${index}`} value={String(index)}>{getNetworkName(item.icon)}{displayed.web3Items.filter(other => other.icon === item.icon).length > 1 ? ` · ${item.walletAddress.slice(0, 8)}…${item.walletAddress.slice(-6)}` : ""}</option>)}
+      </select>
+      {wallet && network !== "Unsupported network" && <div className="mt-6 grid justify-items-start gap-4" aria-live="polite">
+        <p className="font-medium">{network} only</p><p className="max-w-full break-all font-mono text-sm">{wallet.walletAddress}</p>
+        <CopyButton title={`Copy ${network} address`} textToCopy={wallet.walletAddress} />
+        <QRCodeSVG value={wallet.walletAddress} size={200} level="M" marginSize={4} title={`Receiving address on ${network}. Select this same network in your wallet.`} />
+        <p className="text-sm text-[#5e554a]">Select {network} in your sending wallet</p>
+      </div>}
+      {wallet && network === "Unsupported network" && <p className="mt-4 text-sm text-red-800" role="alert">This profile contains a network this app cannot identify safely. Confirm the network directly with the profile owner before sending funds.</p>}
+    </section>}
+    {!isPreview && <section className="mt-8 border-t border-black/10 pt-6"><h2 className="mb-4 text-xl font-medium">Share this profile</h2><p className="mb-4 break-all text-sm">{pageUrl}</p>
+      <CopyButton title="Copy profile link" textToCopy={pageUrl} />
+      <div className="mt-4 flex flex-wrap gap-6 text-sm underline underline-offset-4">{[
+        ["X", `https://twitter.com/share?url=${encodeURIComponent(pageUrl)}`],
+        ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`],
+        ["WhatsApp", `https://api.whatsapp.com/send?text=${encodeURIComponent(pageUrl)}`],
+      ].map(([label, href]) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center">Share on {label}</a>)}</div>
+      <Link href="/start" className="mt-8 inline-flex min-h-12 items-center rounded-lg border border-black/20 px-4 text-sm font-medium hover:bg-[#f7f4ee]">Create your own dTip profile</Link>
+    </section>}
+  </article>;
+}

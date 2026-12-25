@@ -36,36 +36,36 @@ export default function FAQ() {
       question:
         "How is dTip different from other bio link tools and donation services?",
       answer:
-        "dTip is built on the blockchain, ensuring security and decentralization. It is open-source, allowing full transparency. Unlike traditional platforms, dTip does not charge fees for donations or tips. To prevent misuse, KYC will be required for donation receiver as a safeguard against money laundering and malicious activity, ensuring a secure and responsible ecosystem.",
+        "dTip is an open-source directory of payment links and crypto receiving addresses. It does not process transfers. Profile registration is tied to your wallet and published on Avalanche C-Chain. Always verify the receiving network and address before sending funds.",
     },
     {
       question: "How to use dTip?",
       answer:
-        "Build a profile on the Soneium blockchain (Ethereum Layer 2) and share a single link in your social media bio to receive payments, donations, or tips.",
+        "Build a profile on the Avalanche C-Chain mainnet and share a single link in your social media bio to receive payments, donations, or tips.",
     },
     {
       question: "Which blockchain networks does dTip support?",
-      answer: "Any blockchain network.",
+      answer: "Profiles are published on Avalanche C-Chain mainnet. Receiving addresses currently support BNB Smart Chain, Ethereum, Polygon, Arbitrum One, Optimism, Avalanche C-Chain, and Soneium. Choose the same receiving network in your sending wallet.",
     },
     {
       question: "How is my data stored with dTip?",
       answer:
-        "Your data is securely stored on the Soneium blockchain, which is why a small transaction fee is required to mint your profile. This storage ensures high availability and data integrity.",
+        "Publishing stores your profile on Avalanche C-Chain mainnet and requires a network fee in AVAX. Your published links and receiving addresses are public.",
     },
     {
       question: "Is it really free?",
       answer:
-        "dTip is completely free and open-source. However, to mint your profile on the blockchain, you need to pay the blockchain network fee, which costs around $0.02 in $ETH.",
+        "Preparing a draft is free. Publishing a profile requires an Avalanche C-Chain network fee paid in AVAX. The fee varies; review the estimate in dTip and the final amount in your wallet before confirming.",
     },
     {
       question: "Is it really impossible to manipulate my data?",
       answer:
-        "Your data is securely tied to your wallet address or private key and the security of the Soneium Blockchain Network. Losing access to your key or wallet means losing access to your data.",
+        "Your data is securely tied to your wallet address or private key and the security of the Avalanche C-Chain network. Losing access to your key or wallet means losing access to your data.",
     },
     {
       question: "My desired blockchain is not listed when building my profile!",
       answer:
-        "We can easily add new blockchain or website icons by simply adding the desired icon and submitting a pull request to the source code on GitHub. Here is how I added Ton Blockchain network Icon: https://github.com/dTip/dTip_client/commit/5d411900157913843be05a6b07cf23b92b4f191a.",
+        "Use only a receiving network listed in the app. Adding a network requires compatible address validation and profile storage support as well as an icon. You can request support through the community or contribute a pull request.",
     },
     {
       question: "Can I contribute to dTip anyhow?",

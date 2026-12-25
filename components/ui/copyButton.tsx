@@ -1,34 +1,13 @@
 import { useState } from "react";
-import { copyToClipboard } from '@/lib/utils'
-
-interface CopyButtonProps {
-    title: string;
-    textToCopy: string;
+import { Copy } from "lucide-react";
+import { toast } from "sonner";
+import { copyToClipboard } from "@/lib/utils";
+import { Button } from "./button";
+interface CopyButtonProps { title: string; textToCopy: string }
+export function CopyButton({ title, textToCopy }: CopyButtonProps) {
+  const [copiedText, setCopiedText] = useState<string | null>(null);
+  return <Button variant="outline" className="min-h-11 border-gray-300 text-gray-800 focus-visible:ring-gray-800" onClick={async () => {
+    try { await copyToClipboard(textToCopy); setCopiedText(textToCopy); }
+    catch { setCopiedText(null); toast.error("Could not copy. Select the text and copy it manually."); }
+  }}><Copy className="mr-2 h-4 w-4" aria-hidden="true" />{copiedText === textToCopy ? "Copied" : title}</Button>;
 }
-
-function CopyButton({ title, textToCopy }: CopyButtonProps) {
-    const [copied, setCopied] = useState(false);
-
-    const handleCopy = () => {
-        copyToClipboard(textToCopy);
-        setCopied(true);
-        // toast.info("Profile link copied", {
-        //     description: "Paste it anywhere you like.",
-        //     position: "bottom-center",
-        // });
-        setTimeout(() => setCopied(false), 3000);
-    };
-
-    return (
-        <button
-            className={`flex items-center gap-2 transition text-blue-600 hover:text-blue-800 ${copied ? "text-green-600" : ""
-                }`}
-            onClick={handleCopy}
-        >
-            <i className={`fas fa-copy ${copied ? "animate-pulse" : ""}`}></i>
-            <span>{copied ? "Copied!" : title}</span>
-        </button>
-    );
-}
-
-export { CopyButton };

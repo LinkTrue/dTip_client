@@ -1,75 +1,29 @@
-"use client"
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import Preview from '@/components/Preview';
-import { useBlockchain } from "@/context/BlockchainProvider";
-import { useContractMethods } from '@/hooks/useContractMethods';
-import { useGlobalState } from '@/context/GlobalStateContext';
-import { parseProfileData } from '@/lib/utils';
-
-
+"use client";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import Preview from "@/components/Preview";
+import { useContractMethods } from "@/hooks/useContractMethods";
+import { parseProfileData, walletError, type ProfileDraft } from "@/lib/onboarding";
+import { Button } from "@/components/ui/button";
 export default function UserProfile() {
-  const params = useParams();
-
-  const {
-    handleConnectWallet,
-    signer,
-    isConnecting,
-    isConnected,
-  } = useBlockchain();
-
-  const {
-    setUserProfile,
-  } = useGlobalState();
-
-  const { getProfileByUsername } = useContractMethods();
-
-  const [username, setUsername] = useState<string>("")
-  const [isFetching, setIsFetching] = useState<boolean>(false);
-
-
-  // Ensure that username is treated as a string and decode it from URL encoding
+  const params = useParams<{ username: string }>();
+  const username = (Array.isArray(params.username) ? params.username[0] : params.username).replace(/^@/, "");
+  const { getProfileByUsername, isSmartContractInitialized, isInitializing, contractError, retryContract } = useContractMethods();
+  const [result, setResult] = useState<{ username: string; profile: ProfileDraft | null; error?: string } | null>(null);
   useEffect(() => {
-    const rawUsername = Array.isArray(params.username) ? params.username[0] : params.username;
-    const cleanUsername = decodeURIComponent(rawUsername).startsWith('@') ? rawUsername.slice(3) : rawUsername;
-    setUsername(cleanUsername);
-  }, [params.username]);
-
-  useEffect(() => {
-    if (isConnecting) return;
-    if (!isConnected) {
-      handleConnectWallet(false);
-    }
-  }, [isConnected, isConnecting, handleConnectWallet]);
-
-  useEffect(() => {
-    if (isConnected && signer && username && !isFetching) {
-      setIsFetching(true);
-      getProfileByUsername(username).then(res => {
-        const cleanedData = parseProfileData(res);
-        setUserProfile({
-          avatar: '',
-          username: username,
-          web2Items: cleanedData.web2Items,
-          web3Items: cleanedData.web3Items,
-        });
-      })
-        .catch(err => {
-          console.log(err);
-        }).finally(() => {
-          setIsFetching(false);
-        });
-    }
-  }, [isConnected, signer, username, getProfileByUsername, setUserProfile]);
-
-  return (
-    <div>
-      <div className='text-center'>
-        {isConnecting ? <span>Connecting ...</span> : ''}
-        {isConnected && isFetching ? <span className='pt-32'>Reading Blockchain Data ...</span> : ''}
-      </div>
-
-      {isConnected && !isFetching ? <Preview isPreview={false} /> : ''}
-    </div>
-  );
+    let cancelled = false;
+    if (!isSmartContractInitialized) return;
+    getProfileByUsername(username).then(data => {
+      if (!cancelled) setResult({ username, profile: data ? parseProfileData(data) : null });
+    }).catch(error => { if (!cancelled) setResult({ username, profile: null, error: walletError(error) }); });
+    return () => { cancelled = true; };
+  }, [username, getProfileByUsername, isSmartContractInitialized]);
+  const current = result?.username === username ? result : null;
+  const error = contractError ?? current?.error;
+  return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
+    {error ? <div role="alert"><h1 className="mb-4 text-2xl font-medium">Profile unavailable</h1><p>{error}</p><Button className="mt-4 border border-gray-300 bg-white text-gray-900" onClick={retryContract}>Retry profile lookup</Button></div>
+      : isInitializing || !current ? <p role="status">Reading the profile from Avalanche C-Chain…</p>
+      : !current.profile ? <><h1 className="text-2xl font-medium">Profile not found</h1><p>This username has no published profile on Avalanche C-Chain.</p></>
+      : <Preview isPreview={false} profile={current.profile} />}
+  </main>;
 }

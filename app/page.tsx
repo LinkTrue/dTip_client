@@ -18,7 +18,7 @@ const audiences = [
 
 const benefits = [
   { title: "Your payment methods, together", description: "Share one profile instead of a different address for every network." },
-  { title: "A profile tied to your wallet", description: "Your profile data is stored on Soneium, an Ethereum Layer 2." },
+  { title: "A profile tied to your wallet", description: "Your profile data is stored on Avalanche C-Chain and tied to your wallet." },
   { title: "A link you can share anywhere", description: "Put it in your bio, send it to a client, or share it with your community." },
   { title: "Room for every kind of support", description: "Use the same profile for your creative work, freelance projects, or cause." },
   { title: "Open source", description: "Explore the code and see how dTip is built." },

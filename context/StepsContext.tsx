@@ -1,46 +1,20 @@
-"use client"
-import { createContext, useState, ReactNode, useContext } from 'react';
-
-// Define the type for your state
-interface StepsContextType {
-    currentStep: Steps;
-    nextStep: () => void;
-    prevStep: () => void;
-    setStep: (step: Steps) => void;
-}
-
-export enum Steps {
-    Main = 0,
-    Username = 1,
-    Web2Addresses = 2,
-    Web3Addresses = 3,
-    Preview = 4,
-    // Add more steps as needed
-}
-
-// Create the context
+"use client";
+import { createContext, useState, useContext, useCallback, type ReactNode } from "react";
+export enum Steps { Main, Username, Web2Addresses, Web3Addresses, Preview }
+interface StepsContextType { currentStep: Steps; nextStep: () => void; prevStep: () => void; setStep: (step: Steps) => void }
 const StepsContext = createContext<StepsContextType | undefined>(undefined);
-
-// Provide the context to the app
-export const StepsProvider = ({ children }: { children: ReactNode }) => {
-    const [currentStep, setCurrentStep] = useState<Steps>(Steps.Main);
-
-    const nextStep = () => setCurrentStep((prev) => prev + 1);
-    const prevStep = () => setCurrentStep((prev) => prev - 1);
-    const setStep = (step: number) => setCurrentStep(step);
-
-    return (
-        <StepsContext.Provider value={{ currentStep, nextStep, prevStep, setStep }}>
-            {children}
-        </StepsContext.Provider>
-    );
-};
-
-// Custom hook to use the context
-export const useSteps = () => {
-    const context = useContext(StepsContext);
-    if (!context) {
-        throw new Error('useSteps must be used within a StepsProvider');
-    }
-    return context;
-};
+export function StepsProvider({ children }: { children: ReactNode }) {
+  const [currentStep, setCurrentStep] = useState<Steps>(Steps.Main);
+  const setStep = useCallback((step: Steps) => setCurrentStep(Math.max(Steps.Main, Math.min(Steps.Preview, step))), []);
+  return <StepsContext.Provider value={{
+    currentStep,
+    nextStep: () => setCurrentStep(step => Math.min(Steps.Preview, step + 1)),
+    prevStep: () => setCurrentStep(step => Math.max(Steps.Main, step - 1)),
+    setStep,
+  }}>{children}</StepsContext.Provider>;
+}
+export function useSteps() {
+  const context = useContext(StepsContext);
+  if (!context) throw new Error("useSteps must be used within StepsProvider");
+  return context;
+}

@@ -1,30 +1,20 @@
-import React from "react";
+"use client";
 import { useBlockchain } from "@/context/BlockchainProvider";
-
-const BlockchainComponent: React.FC = () => {
-  const { handleConnectWallet, isConnecting, isConnected } = useBlockchain();
-
-  return (
-    <div>
-      {/* Button to connect the wallet */}
-      {!isConnected && (
-        <button
-          className="
-                    rounded-full border border-solid border-transparent
-                     transition-colors flex items-center justify-center
-                      bg-foreground text-background gap-2
-                       hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base
-                       h-10 sm:h-12 px-4 sm:px-5
-                       animate-float
-                       hover-effect
-                       "
-          onClick={() => handleConnectWallet(true)}
-        >
-          {isConnecting ? <div className="spinner"></div> : "Connect Wallet"}
-        </button>
-      )}
-    </div>
-  );
-};
-
-export default BlockchainComponent;
+import { Button } from "@/components/ui/button";
+import styles from "@/app/start/start.module.css";
+export default function ConnectWallet() {
+  const { handleConnectWallet, handleDisconnectWallet, isConnected, isConnecting, signer, connectionError } = useBlockchain();
+  return <div className={styles.wallet}>
+    {isConnected ? <>
+      <span>Owner wallet · Avalanche C-Chain</span>
+      <span className={styles.address}>{signer?.address}</span>
+      <Button className={styles.quiet} onClick={handleDisconnectWallet}>Disconnect wallet</Button>
+    </> : <>
+      <Button className={styles.secondary} disabled={isConnecting} onClick={() => handleConnectWallet()}>
+        {isConnecting ? "Check your wallet…" : "Connect wallet"}
+      </Button>
+      <span className={styles.help}>Avalanche C-Chain mainnet · AVAX fees</span>
+    </>}
+    {connectionError && <p role="alert" className={styles.error}>{connectionError}</p>}
+  </div>;
+}

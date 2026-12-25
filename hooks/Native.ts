@@ -10,8 +10,7 @@ export const Native = () => {
         if (provider && account) {
             const balance = await provider.getBalance(account)
 
-            const parsedBalance = parseFloat(formatEther(balance.toString())).toFixed(3);
-            return parseFloat(parsedBalance)
+            return Number(formatEther(balance));
         }
         throw Error("No Provider to check Native Balance");
     };

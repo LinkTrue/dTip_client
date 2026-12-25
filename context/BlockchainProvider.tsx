@@ -1,173 +1,111 @@
-"use client"
-import React, { createContext, useContext, useEffect, useState, ReactNode, useRef } from "react";
-import { useLogger } from '@/context/LoggerContext';
-import { ethers, VoidSigner, ZeroAddress } from "ethers";
-import { toast } from "sonner";
+"use client";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { BrowserProvider, JsonRpcProvider, getAddress, type Eip1193Provider, type JsonRpcSigner, type Provider } from "ethers";
+import { PROFILE_NETWORK, walletError } from "@/lib/onboarding";
 
-const supportedBlockchains = [
-    1868, // Soneium
-    1946 // Soneium Minato Testnet
-];
+type WalletProvider = Eip1193Provider & {
+  on?: (event: string, handler: (...args: unknown[]) => void) => void;
+  removeListener?: (event: string, handler: (...args: unknown[]) => void) => void;
+};
 interface BlockchainContextType {
-    isConnected: boolean;
-    isConnecting: boolean;
-    networkName: string;
-    chainId: number;
-    signer: any;
-    provider: any;
-    handleConnectWallet: (usingMetamask: boolean) => Promise<Boolean>;
-    handleDisconnectWallet: () => void;
+  isConnected: boolean;
+  isConnecting: boolean;
+  networkName: string;
+  chainId: number;
+  signer: JsonRpcSigner | null;
+  provider: Provider;
+  connectionError: string | null;
+  handleConnectWallet: (usingMetamask?: boolean) => Promise<boolean>;
+  handleDisconnectWallet: () => void;
 }
-
 const BlockchainContext = createContext<BlockchainContextType | undefined>(undefined);
 
-export const BlockchainProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const { log, logException } = useLogger();
-    const [networkName, setNetworkName] = useState<string>("");
-    const [isConnected, setIsConnected] = useState<boolean>(false);
+export function BlockchainProvider({ children }: { children: ReactNode }) {
+  const [readProvider] = useState(() => new JsonRpcProvider(PROFILE_NETWORK.rpcUrl, PROFILE_NETWORK.chainId, { staticNetwork: true }));
+  const [injectedProvider, setInjectedProvider] = useState<WalletProvider | null>(null);
+  const [signer, setSigner] = useState<JsonRpcSigner | null>(null);
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
+  const connecting = useRef(false);
+  const generation = useRef(0);
+  const handleDisconnectWallet = useCallback(() => {
+    generation.current += 1;
+    setSigner(null);
+    setInjectedProvider(null);
+    setConnectionError(null);
+  }, []);
 
-    const [provider, setProvider] = useState<ethers.BrowserProvider | ethers.JsonRpcProvider | null>(null);
-    const [signer, setSigner] = useState<ethers.JsonRpcSigner | VoidSigner | null>(null);
-    const [chainId, setChainId] = useState<number>(0);
-    const [isConnecting, setIsConnecting] = useState<boolean>(false);
-
-    const CUSTOM_RPC_URL = "https://rpc.minato.soneium.org";
-
-    const handleDisconnectWallet = () => {
-        setSigner(null);
-        setNetworkName("");
-        setIsConnected(false);
-        log('Disconnected from provider');
-    }
-
-    const connectWallet = async (usingMetamask: boolean = true): Promise<void> => {
-        let ethersProvider;
-
-        if (usingMetamask) {
-            // Check if MetaMask is available and use it, otherwise use the custom RPC provider
-            if (typeof window !== "undefined" && (window as any).ethereum) {
-                const metaMaskProvider = (window as any).ethereum;
-                const accounts = await metaMaskProvider.request({ method: 'eth_requestAccounts' });
-                let chainIdRaw = await metaMaskProvider.request({ method: 'eth_chainId' });
-                let chainId = parseInt(chainIdRaw, 16);
-
-                // Add supported network to MetaMask.
-                if (!supportedBlockchains.includes(chainId)) {
-
-                    const chainId = '0x79a'; // Minato Chain ID
-
-                    try {
-                        // Attempt to switch to Soneium
-                        await (window as any).ethereum.request({
-                            method: 'wallet_switchEthereumChain',
-                            params: [{ chainId }],
-                        });
-                    }
-                    catch (switchError: any) {
-                        // Error 4902 means the network is not added, so we add it
-                        if (switchError.code === 4902) {
-                            try {
-                                await (window as any).ethereum.request({
-                                    method: 'wallet_addEthereumChain',
-                                    params: [{
-                                        chainId,
-                                        chainName: 'Soneium Testnet Minato',
-                                        nativeCurrency: {
-                                            name: 'Minato',
-                                            symbol: 'ETH',
-                                            decimals: 18
-                                        },
-                                        rpcUrls: ['https://rpc.minato.soneium.org'],
-                                        blockExplorerUrls: ['']
-                                    }]
-                                });
-                            } catch (addError) {
-                                console.error("Failed to add Soneium network:", addError);
-                            }
-                        } else {
-                            console.error("Failed to switch network:", switchError);
-                        }
-                    }
-                }
-
-                chainIdRaw = await metaMaskProvider.request({ method: 'eth_chainId' });
-                chainId = parseInt(chainIdRaw, 16);
-
-                ethersProvider = new ethers.BrowserProvider(metaMaskProvider);
-
-                // Get signer only when using MetaMask
-                const walletSigner = await ethersProvider.getSigner();
-                setSigner(walletSigner);
-
-            } else {
-                throw new Error("No MetaMask browser extension found. Please install MetaMask.");
-            }
-        } else {
-            log('MetaMask not found, using custom RPC node');
-            ethersProvider = new ethers.JsonRpcProvider(CUSTOM_RPC_URL);
-
-            const fallbackSigner = new ethers.VoidSigner(ZeroAddress, ethersProvider);
-
-            // No need for a signer in this case, just read-only operations
-            setSigner(fallbackSigner);  // Set signer as null for custom RPC
-        }
-
-        setProvider(ethersProvider);
-
-        const network = await ethersProvider.getNetwork();
-        setChainId(Number(network.chainId));
-
-        setIsConnected(true);
-        log('Wallet connected');
+  useEffect(() => {
+    const injected = injectedProvider;
+    const changed = () => {
+      if (connecting.current) return;
+      generation.current += 1;
+      setSigner(null);
+      setConnectionError("Your wallet account or network changed. Reconnect to verify it; your draft is kept.");
     };
+    injected?.on?.("accountsChanged", changed);
+    injected?.on?.("chainChanged", changed);
+    injected?.on?.("disconnect", changed);
+    return () => {
+      injected?.removeListener?.("accountsChanged", changed);
+      injected?.removeListener?.("chainChanged", changed);
+      injected?.removeListener?.("disconnect", changed);
+    };
+  }, [injectedProvider]);
 
-    const handleConnectWallet = async (usingMetamask: boolean = true) => {
-        if (isConnecting) return false;
-
-        setIsConnecting(true);
-
+  const handleConnectWallet = useCallback(async (usingMetamask = true) => {
+    if (!usingMetamask) return true; // Public profile reads use the independent read provider.
+    if (connecting.current) return false;
+    connecting.current = true;
+    setIsConnecting(true);
+    setConnectionError(null);
+    setSigner(null);
+    const request = ++generation.current;
+    try {
+      const injected = (window as Window & { ethereum?: WalletProvider }).ethereum;
+      if (!injected) throw new Error("Open dTip in your wallet’s browser or install an Ethereum-compatible browser wallet such as MetaMask");
+      setInjectedProvider(injected);
+      await injected.request({ method: "eth_requestAccounts" });
+      if (Number(await injected.request({ method: "eth_chainId" })) !== PROFILE_NETWORK.chainId) {
         try {
-            await connectWallet(usingMetamask);
-            setIsConnecting(false);
-        } catch (error: any) {
-            if (error.message.includes("User rejected the request")) {
-                toast.warning("To own a profile, connect your wallet and chose the Soneium blockchain network.")
-            } else if (error.message.includes("No MetaMask browser extension found. Please install MetaMask")) {
-                toast.warning(error.message);
-            } else {
-                debugger
-                log("Failed to connect wallet:");
-                logException(error);
-            }
-            setIsConnecting(false);
-            return false;
+          await injected.request({ method: "wallet_switchEthereumChain", params: [{ chainId: PROFILE_NETWORK.chainIdHex }] });
+        } catch (error) {
+          if ((error as { code?: number }).code !== 4902) throw error;
+          await injected.request({ method: "wallet_addEthereumChain", params: [{
+            chainId: PROFILE_NETWORK.chainIdHex, chainName: PROFILE_NETWORK.name,
+            nativeCurrency: { name: "Avalanche", symbol: PROFILE_NETWORK.symbol, decimals: 18 },
+            rpcUrls: [PROFILE_NETWORK.rpcUrl], blockExplorerUrls: [PROFILE_NETWORK.explorerUrl],
+          }] });
+          await injected.request({ method: "wallet_switchEthereumChain", params: [{ chainId: PROFILE_NETWORK.chainIdHex }] });
         }
-        return true;
-    };
-
-    return (
-        <BlockchainContext.Provider value={
-            {
-                isConnected,
-                networkName,
-                chainId,
-                signer,
-                isConnecting,
-                provider,
-                // smartContract,
-                handleConnectWallet,
-                handleDisconnectWallet
-            }
-        }>
-            {children}
-        </BlockchainContext.Provider>
-    );
-};
-
-export const useBlockchain = () => {
-    const context = useContext(BlockchainContext);
-    if (context === undefined) {
-        throw new Error("useBlockchain must be used within a BlockchainProvider");
+      }
+      const browserProvider = new BrowserProvider(injected);
+      const nextSigner = await browserProvider.getSigner();
+      const chain = Number(await injected.request({ method: "eth_chainId" }));
+      const accounts = await injected.request({ method: "eth_accounts" }) as string[];
+      if (chain !== PROFILE_NETWORK.chainId) throw new Error("Switch your wallet to Avalanche C-Chain mainnet to continue");
+      if (!accounts[0] || getAddress(accounts[0]) !== getAddress(nextSigner.address)) throw new Error("Your wallet changed during connection. Please reconnect.");
+      if (request !== generation.current) return false;
+      setSigner(nextSigner);
+      return true;
+    } catch (error) {
+      if (request === generation.current) setConnectionError(walletError(error));
+      return false;
+    } finally {
+      connecting.current = false;
+      setIsConnecting(false);
     }
-    return context;
-};
+  }, []);
+
+  return <BlockchainContext.Provider value={{
+    signer, provider: readProvider,
+    chainId: signer ? PROFILE_NETWORK.chainId : 0, networkName: signer ? PROFILE_NETWORK.name : "",
+    isConnected: !!signer, isConnecting, connectionError,
+    handleConnectWallet, handleDisconnectWallet,
+  }}>{children}</BlockchainContext.Provider>;
+}
+export function useBlockchain() {
+  const context = useContext(BlockchainContext);
+  if (!context) throw new Error("useBlockchain must be used within BlockchainProvider");
+  return context;
+}

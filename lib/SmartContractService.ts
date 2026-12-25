@@ -1,4 +1,5 @@
-import { Contract, ethers, JsonRpcSigner } from "ethers";
+import { Contract, JsonRpcSigner, getAddress, isAddress, ZeroAddress, type ContractRunner, type TransactionReceipt } from "ethers";
+import { PROFILE_NETWORK, PROFILE_CONTRACT_ADDRESS } from "./onboarding";
 
 const SMART_CONTRACT_ABI = [
     {
@@ -223,40 +224,71 @@ const SMART_CONTRACT_ABI = [
 ];
 
 export interface BlockchainServiceInterface {
-    read(methodName: string, ...args: any[]): Promise<any>;
-    write(methodName: string, ...args: any[]): Promise<void>;
-    callStatic(methodName: string, ...args: any[]): Promise<ethers.Result>;
+    read(methodName: string, args: unknown[]): Promise<string[]>;
+    write(methodName: string, args: unknown[], onSubmitted?: (hash: string) => void): Promise<TransactionReceipt>;
+    estimateWrite(methodName: string, args: unknown[]): Promise<{ fee: bigint; balance: bigint }>;
 }
 
-export function SmartContractService(signer: JsonRpcSigner, chainId?: number):
-    BlockchainServiceInterface {
-
-    const getContractAddress = (chainId?: number): string => {
-        if (!chainId || chainId === 1946) return '0xB5500E2C3B09Eb7cfb19437BF88f3b3fe739C3b6';
-        if (chainId === 43114) return '0x8faC1b937a41cE91E51569451afBFbD5998c1CEC';
-        throw new Error("Unsupported network");
+export function SmartContractService(runner: ContractRunner, chainId: number): BlockchainServiceInterface {
+    if (chainId !== PROFILE_NETWORK.chainId) throw new Error("Use Avalanche C-Chain mainnet");
+    if (!isAddress(PROFILE_CONTRACT_ADDRESS) || getAddress(PROFILE_CONTRACT_ADDRESS) === ZeroAddress) {
+        throw new Error("Profile publishing has not been enabled yet. You can still prepare a draft.");
     }
-
-    const contractAddress = getContractAddress(chainId);
-    if (!contractAddress) {
-        throw new Error(`Contract address not found for chainId: ${chainId}`);
-    }
-
-    const contract = new Contract(contractAddress, SMART_CONTRACT_ABI, signer);
-
-    const read = async (methodName: string, args: any[]): Promise<any> => {
-        return await contract[methodName](...args);
-    }
-
-    const write = async (methodName: string, args: any[]): Promise<void> => {
-        const tx = await contract[methodName](...args);
-        await tx.wait();  // Wait for the transaction to be mined
-    }
-
-    const callStatic = async (methodName: string, args: any[]): Promise<ethers.Result> => {
-        return contract[methodName].staticCallResult(...args);
-    }
-
-    return { read, write, callStatic };
-
+    const contract = new Contract(PROFILE_CONTRACT_ADDRESS, SMART_CONTRACT_ABI, runner);
+    let writing = false;
+    const assertSession = async () => {
+        if (!(runner instanceof JsonRpcSigner)) throw new Error("Connect your wallet to publish");
+        const chain = Number(await runner.provider.send("eth_chainId", []));
+        const accounts = await runner.provider.send("eth_accounts", []) as string[];
+        if (chain !== PROFILE_NETWORK.chainId || !accounts[0] || getAddress(accounts[0]) !== getAddress(runner.address)) {
+            throw new Error("Your wallet account or network changed. Reconnect before publishing.");
+        }
+        if (await runner.provider.getCode(PROFILE_CONTRACT_ADDRESS) === "0x") throw new Error("The Avalanche profile contract is unavailable. Try again later.");
+        return runner;
+    };
+    const estimateWrite = async (methodName: string, args: unknown[]) => {
+        const signer = await assertSession();
+        const [gas, fees, balance] = await Promise.all([
+            contract[methodName].estimateGas(...args), signer.provider.getFeeData(), signer.provider.getBalance(signer.address),
+        ]);
+        const price = fees.maxFeePerGas ?? fees.gasPrice;
+        if (price == null) throw new Error("The network fee is unavailable. Try estimating again.");
+        // Leave headroom for gas changes between estimation and wallet confirmation.
+        const fee = (gas * 120n / 100n) * price;
+        return { fee, balance };
+    };
+    const write = async (methodName: string, args: unknown[], onSubmitted?: (hash: string) => void) => {
+        if (writing) throw new Error("A publishing request is already in progress");
+        writing = true;
+        try {
+            const { fee, balance } = await estimateWrite(methodName, args);
+            if (balance < fee) throw new Error("Not enough AVAX to cover the estimated network fee");
+            await assertSession();
+            const tx = await contract[methodName](...args, { chainId: PROFILE_NETWORK.chainId });
+            onSubmitted?.(tx.hash);
+            let receipt: TransactionReceipt | null;
+            try { receipt = await tx.wait(); }
+            catch (error) {
+                const replacement = error as { code?: string; cancelled?: boolean; replacement?: { hash: string; to?: string; data?: string }; receipt?: TransactionReceipt };
+                if (replacement.code !== "TRANSACTION_REPLACED") throw error;
+                if (replacement.replacement) onSubmitted?.(replacement.replacement.hash);
+                if (replacement.cancelled || replacement.replacement?.to?.toLowerCase() !== tx.to?.toLowerCase() || replacement.replacement?.data !== tx.data) {
+                    throw new Error("The transaction was cancelled or replaced. Check its status before trying again.");
+                }
+                receipt = replacement.receipt ?? null;
+            }
+            if (!receipt || receipt.status !== 1) throw new Error("The transaction did not confirm successfully. Check its status before trying again.");
+            return receipt;
+        } finally { writing = false; }
+    };
+    const read = async (method: string, args: unknown[]): Promise<string[]> => {
+        try { return Array.from(await contract[method](...args)); }
+        catch (error) {
+            const reason = (error as { reason?: string }).reason;
+            if ((method === "getProfile(string)" && reason === "Username does not exist") ||
+                (method === "getProfile(address)" && reason === "Address does not exist")) return [];
+            throw error;
+        }
+    };
+    return { read, write, estimateWrite };
 }

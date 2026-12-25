@@ -1,0 +1,6 @@
+.info { position: relative; flex-shrink: 0; color: #5e554a; font-size: 14px; line-height: 1.5; }
+.info > summary { display: grid; width: 44px; height: 44px; place-items: center; list-style: none; cursor: pointer; border-radius: 8px; }
+.info > summary::-webkit-details-marker { display: none; }
+.info > summary:hover, .info[open] > summary { background: #f7f4ee; color: #1f1b16; }
+.info > summary:focus-visible { outline: 2px solid #1f1b16; outline-offset: 4px; }
+.content { position: absolute; inset-inline-end: 0; top: 48px; z-index: 30; width: min(288px, calc(100vw - 64px)); padding: 16px; border: 1px solid rgb(31 27 22 / 12%); border-radius: 8px; background: #fff; box-shadow: 0 4px 12px rgb(31 27 22 / 8%); color: #5e554a; font-weight: 400; }
