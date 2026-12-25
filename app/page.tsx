@@ -1,5 +1,4 @@
 "use client";
-import Script from "next/script";
 import Link from "next/link";
 
 const testimonials: { title: string, occupation: string, body: string }[] = [
@@ -24,20 +23,6 @@ rounded-lg text-lg shadow-lg transition
 const LandingPage = () => {
   return (
     <main className="max-w-5xl mx-auto px-4 py-10 space-y-12">
-      <Script id="crisp-chat" strategy="afterInteractive">
-        {`
-          window.$crisp=[];
-          window.CRISP_WEBSITE_ID="93fda1e3-5302-4589-bb05-d8b8c79aa382";
-          (function(){
-            var d = document;
-            var s = d.createElement("script");
-            s.src = "https://client.crisp.chat/l.js";
-            s.async = 1;
-            d.getElementsByTagName("head")[0].appendChild(s);
-          })();
-        `}
-      </Script>
-
       {/* Hero Section */}
       <section className="relative flex flex-col md:flex-row items-center justify-between gap-8 bg-gradient-to-br from-yellow-100 via-white to-blue-100 rounded-xl shadow-lg p-8">
         <div className="max-w-md space-y-6">
