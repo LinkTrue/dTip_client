@@ -1,5 +1,4 @@
-# .github/workflows/deploy.yml
-name: Deploy Next.js to GitHub Pages
+name: Test and build Next.js
 
 on:
   push:
@@ -25,11 +24,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build Next.js app
-        run: pnpm exec next build && pnpm exec next export
+      - name: Run tests
+        run: node --test tests/*.test.mjs
 
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./out
+      - name: Build Next.js app
+        run: pnpm build

@@ -24,6 +24,15 @@ The development server runs at http://localhost:3009. Use `pnpm lint` to lint
 and `pnpm build` to build the app. Commit dependency changes together with
 `pnpm-lock.yaml`.
 
+## Hosting
+
+Deploy this app to Vercel or another host with a Next.js runtime. The
+`/[username]` route supports profiles created after build time, so it cannot
+be exported as a fixed set of static pages for GitHub Pages. Keep the default
+Next.js output configuration; `pnpm build` creates the production build in
+`.next`. The GitHub Actions workflow runs tests and builds on pushes to `main`;
+deployment must be configured separately on the hosting provider.
+
 
 ## Profile contract configuration
 
